@@ -202,7 +202,7 @@ final class CameraRing implements SharedPreferences.OnSharedPreferenceChangeList
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP;
         if (Build.VERSION.SDK_INT >= 30) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        else lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        else if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         try {
             wm.addView(view, lp);
             added = true;
@@ -292,7 +292,8 @@ final class CameraRing implements SharedPreferences.OnSharedPreferenceChangeList
                 barsHidden = seenBars && !vis;
             }
             haveCutout = false;
-            DisplayCutout cut = in.getDisplayCutout();
+            // il ritaglio dello schermo esiste da Android 9: prima l'anello va nella posizione di un foro comune
+            DisplayCutout cut = Build.VERSION.SDK_INT >= 28 ? in.getDisplayCutout() : null;
             if (cut != null) {
                 // il foro in alto: tra i rettangoli del ritaglio, quello che tocca il bordo superiore
                 int sw = getResources().getDisplayMetrics().widthPixels;

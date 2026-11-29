@@ -46,6 +46,8 @@ android {
     }
 
     lint {
+        // una chiamata a un'API più recente del minSdk fa arrestare l'app sui telefoni vecchi: è un errore
+        error 'NewApi'
         abortOnError false
         checkReleaseBuilds false
     }
