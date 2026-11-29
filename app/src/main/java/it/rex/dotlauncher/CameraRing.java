@@ -293,21 +293,25 @@ final class CameraRing implements SharedPreferences.OnSharedPreferenceChangeList
             }
             haveCutout = false;
             // il ritaglio dello schermo esiste da Android 9: prima l'anello va nella posizione di un foro comune
-            DisplayCutout cut = Build.VERSION.SDK_INT >= 28 ? in.getDisplayCutout() : null;
-            if (cut != null) {
-                // il foro in alto: tra i rettangoli del ritaglio, quello che tocca il bordo superiore
-                int sw = getResources().getDisplayMetrics().widthPixels;
-                for (Rect r : cut.getBoundingRects()) {
-                    // foro nella parte alta dello schermo e non più largo di metà schermo (non un notch enorme)
-                    if (r.top < 48 * dp && r.bottom < 90 * dp && r.width() < sw * 0.5f) {
-                        hole.set(r);
-                        haveCutout = true;
-                        break;
-                    }
-                }
-            }
+            if (Build.VERSION.SDK_INT >= 28) readCutout(in);
             invalidate();
             return super.onApplyWindowInsets(in);
+        }
+
+        @android.annotation.TargetApi(28)
+        private void readCutout(WindowInsets in) {
+            DisplayCutout cut = in.getDisplayCutout();
+            if (cut == null) return;
+            // il foro in alto: tra i rettangoli del ritaglio, quello che tocca il bordo superiore
+            int sw = getResources().getDisplayMetrics().widthPixels;
+            for (Rect r : cut.getBoundingRects()) {
+                // foro nella parte alta dello schermo e non più largo di metà schermo (non un notch enorme)
+                if (r.top < 48 * dp && r.bottom < 90 * dp && r.width() < sw * 0.5f) {
+                    hole.set(r);
+                    haveCutout = true;
+                    break;
+                }
+            }
         }
 
         /** Rettangolo del foro, con la regolazione manuale dalle impostazioni. */
