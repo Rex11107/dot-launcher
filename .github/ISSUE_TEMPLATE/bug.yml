@@ -1,0 +1,35 @@
+name: Problema
+description: Qualcosa non funziona come dovrebbe
+labels: [bug]
+body:
+  - type: input
+    id: telefono
+    attributes:
+      label: Telefono e versione di Android
+      placeholder: "Honor Magic5 Lite, Android 13 (MagicOS)"
+    validations:
+      required: true
+  - type: input
+    id: versione
+    attributes:
+      label: Versione di Dot Launcher
+      description: Impostazioni › Informazioni
+      placeholder: "2.0.105"
+    validations:
+      required: true
+  - type: textarea
+    id: cosa
+    attributes:
+      label: Cosa succede e cosa ti aspettavi
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Passi per riprodurlo
+  - type: textarea
+    id: registro
+    attributes:
+      label: Registro degli errori
+      description: Impostazioni › Informazioni › Segnala un problema, poi incolla qui
+      render: text

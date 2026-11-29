@@ -1,0 +1,14 @@
+name: Idea
+description: Una funzione che vorresti
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Che cosa vorresti
+    validations:
+      required: true
+  - type: textarea
+    id: perche
+    attributes:
+      label: A cosa ti servirebbe

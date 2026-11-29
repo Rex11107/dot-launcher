@@ -24,6 +24,11 @@ final class Photos {
             return b.getByteCount();
         }
     };
+    /** Poca memoria: le foto si ricaricano quando servono. */
+    static void trimMemory() {
+        CACHE.evictAll();
+    }
+
     private static final Set<String> LOADING = new HashSet<>();
     private static final Set<String> FAILED = new HashSet<>();
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();

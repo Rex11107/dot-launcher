@@ -245,6 +245,11 @@ final class NewsFeed {
         }
     };
 
+    /** Poca memoria: le immagini si riscaricano quando servono. */
+    static void trimMemory() {
+        IMAGES.evictAll();
+    }
+
     static Bitmap cached(String url) {
         return url == null || url.isEmpty() ? null : IMAGES.get(url);
     }
