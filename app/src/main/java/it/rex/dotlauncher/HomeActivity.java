@@ -552,6 +552,14 @@ public class HomeActivity extends Activity implements TileGrid.Host, AppTile.Sou
     }
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // le icone si rifanno al volo: si svuota la cache solo quando la home è in secondo piano da un po'
+        // o Android ha davvero bisogno di memoria
+        if (level >= TRIM_MEMORY_BACKGROUND || level >= TRIM_MEMORY_RUNNING_CRITICAL) iconCache.evictAll();
+    }
+
+    @Override
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         // un'app in primo piano ha girato lo schermo: la home resta verticale, non si ricostruisce

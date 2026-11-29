@@ -57,7 +57,7 @@ Impostazioni › Informazioni › Segnala un problema: copia il registro degli e
 
 ## Compilazione
 
-Java Android senza librerie esterne (minSdk 26, targetSdk 34). Ogni push su `main` compila l'APK con GitHub Actions e pubblica una release. Le pull request verso `main` producono una pre-release di prova, che non diventa l'ultima versione. Per firmare con una chiave propria servono i segreti `KEYSTORE_B64` e `KEYSTORE_PASSWORD`; senza, la build usa una chiave temporanea.
+Java Android senza librerie esterne (minSdk 26, targetSdk 34). Ogni push su `main` compila l'APK con GitHub Actions e pubblica una release. Le pull request verso `main` producono una pre-release di prova, che non diventa l'ultima versione. Per le release servono i segreti `KEYSTORE_B64` e `KEYSTORE_PASSWORD`; senza, la release ufficiale non parte (le build di prova delle pull request usano una chiave temporanea). Vedi anche [CONTRIBUTING](CONTRIBUTING.md), [CHANGELOG](CHANGELOG.md) e [SECURITY](SECURITY.md).
 
 ## Licenza
 
