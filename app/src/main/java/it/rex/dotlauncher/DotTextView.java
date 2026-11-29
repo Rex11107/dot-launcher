@@ -12,6 +12,8 @@ import java.util.Locale;
 /** Testo disegnato a puntini con il font DotFont. */
 public class DotTextView extends View {
     private String text = "";
+    /** Il testo come l'ha scritto chi chiama (con maiuscole e accenti): è quello che legge TalkBack. */
+    private String spoken = "";
     private float pitch = 8f;
     private float maxPitch = 0f;
     private float usedPitch = 8f;
@@ -34,6 +36,7 @@ public class DotTextView extends View {
     }
 
     public void setText(String s) {
+        spoken = s == null ? "" : s;
         String n = normalize(s);
         if (n.equals(text)) return;
         text = n;
@@ -43,6 +46,14 @@ public class DotTextView extends View {
 
     public String getText() {
         return text;
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        // il testo è disegnato a puntini: senza questo TalkBack non troverebbe nulla da leggere
+        if (getContentDescription() == null && !spoken.isEmpty()) info.setText(spoken);
+        info.setClassName(android.widget.TextView.class.getName());
     }
 
     public void setPitch(float px) {
