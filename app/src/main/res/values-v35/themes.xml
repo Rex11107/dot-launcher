@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 15: la home gestisce da sola le barre di sistema (barre trasparenti e margini calcolati dal codice),
+         quindi si resta con il comportamento di prima invece del bordo-a-bordo imposto dal sistema -->
+    <style name="Dot" parent="Dot.V29">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
