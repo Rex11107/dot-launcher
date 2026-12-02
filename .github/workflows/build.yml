@@ -133,6 +133,24 @@ jobs:
                   shown += 1
           EOF
 
+      # Le pull request non passano se Lint trova errori veri (Fatal o Error); le release non si fermano mai qui
+      - name: Lint senza errori
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          python3 - <<'EOF'
+          import os, sys, xml.etree.ElementTree as ET
+          path = "app/build/reports/lint-results-release.xml"
+          if not os.path.exists(path):
+              print("::error title=Lint::Rapporto non generato")
+              sys.exit(1)
+          bad = [i for i in ET.parse(path).getroot().findall("issue") if i.get("severity") in ("Fatal", "Error")]
+          for i in bad:
+              loc = i.find("location")
+              f = loc.get("file", "").split("/app/", 1)[-1] if loc is not None else ""
+              print(f"::error file=app/{f},line={loc.get('line', '1') if loc is not None else '1'},title=Lint {i.get('id')}::{i.get('message', '')[:200]}")
+          sys.exit(1 if bad else 0)
+          EOF
+
       # Analisi statica in più (PMD, codice duplicato, SpotBugs): solo per le build di prova, non blocca mai nulla
       - name: Analisi statica
         if: always() && github.event_name == 'pull_request'

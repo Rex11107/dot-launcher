@@ -202,7 +202,7 @@ final class CameraRing implements SharedPreferences.OnSharedPreferenceChangeList
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP;
         if (Build.VERSION.SDK_INT >= 30) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-        else lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        else if (Build.VERSION.SDK_INT >= 28) lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         try {
             wm.addView(view, lp);
             added = true;
@@ -292,21 +292,26 @@ final class CameraRing implements SharedPreferences.OnSharedPreferenceChangeList
                 barsHidden = seenBars && !vis;
             }
             haveCutout = false;
-            DisplayCutout cut = in.getDisplayCutout();
-            if (cut != null) {
-                // il foro in alto: tra i rettangoli del ritaglio, quello che tocca il bordo superiore
-                int sw = getResources().getDisplayMetrics().widthPixels;
-                for (Rect r : cut.getBoundingRects()) {
-                    // foro nella parte alta dello schermo e non più largo di metà schermo (non un notch enorme)
-                    if (r.top < 48 * dp && r.bottom < 90 * dp && r.width() < sw * 0.5f) {
-                        hole.set(r);
-                        haveCutout = true;
-                        break;
-                    }
-                }
-            }
+            // il ritaglio dello schermo esiste da Android 9: prima l'anello va nella posizione di un foro comune
+            if (Build.VERSION.SDK_INT >= 28) readCutout(in);
             invalidate();
             return super.onApplyWindowInsets(in);
+        }
+
+        @android.annotation.TargetApi(28)
+        private void readCutout(WindowInsets in) {
+            DisplayCutout cut = in.getDisplayCutout();
+            if (cut == null) return;
+            // il foro in alto: tra i rettangoli del ritaglio, quello che tocca il bordo superiore
+            int sw = getResources().getDisplayMetrics().widthPixels;
+            for (Rect r : cut.getBoundingRects()) {
+                // foro nella parte alta dello schermo e non più largo di metà schermo (non un notch enorme)
+                if (r.top < 48 * dp && r.bottom < 90 * dp && r.width() < sw * 0.5f) {
+                    hole.set(r);
+                    haveCutout = true;
+                    break;
+                }
+            }
         }
 
         /** Rettangolo del foro, con la regolazione manuale dalle impostazioni. */
