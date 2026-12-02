@@ -7578,10 +7578,10 @@ public class HomeActivity extends Activity implements TileGrid.Host, AppTile.Sou
             Backup.exportShare(prefs, ShareProvider.file(this));
             Intent send = new Intent(Intent.ACTION_SEND)
                     .setType("application/json")
-                    .putExtra(Intent.EXTRA_STREAM, ShareProvider.uri())
+                    .putExtra(Intent.EXTRA_STREAM, ShareProvider.uri(this))
                     .putExtra(Intent.EXTRA_SUBJECT, T.t("Il mio layout di Dot Launcher"))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            send.setClipData(android.content.ClipData.newRawUri(ShareProvider.NAME, ShareProvider.uri()));
+            send.setClipData(android.content.ClipData.newRawUri(ShareProvider.NAME, ShareProvider.uri(this)));
             startActivity(Intent.createChooser(send, T.t("Condividi il layout")));
         } catch (Exception e) {
             toast(T.t("Condivisione non riuscita"));

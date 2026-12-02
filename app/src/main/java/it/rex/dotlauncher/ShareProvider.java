@@ -16,8 +16,11 @@ import java.io.FileNotFoundException;
  * Non è esportato: l'accesso passa solo con il permesso temporaneo dato dall'invio (FLAG_GRANT_READ_URI_PERMISSION).
  */
 public class ShareProvider extends ContentProvider {
-    static final String AUTHORITY = "it.rex.dotlauncher.share";
     static final String NAME = "dotlauncher-layout.json";
+
+    static String authority(android.content.Context c) {
+        return c.getPackageName() + ".share";
+    }
 
     static File file(android.content.Context c) {
         File dir = new File(c.getCacheDir(), "share");
@@ -26,8 +29,8 @@ public class ShareProvider extends ContentProvider {
         return new File(dir, NAME);
     }
 
-    static Uri uri() {
-        return Uri.parse("content://" + AUTHORITY + "/" + NAME);
+    static Uri uri(android.content.Context c) {
+        return Uri.parse("content://" + authority(c) + "/" + NAME);
     }
 
     private File target(Uri uri) throws FileNotFoundException {

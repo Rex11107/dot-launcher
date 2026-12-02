@@ -2,8 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
-def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+def vCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+def vName = System.getenv("VERSION_NAME") ?: "2.0.${vCode}"
 def keystoreFile = System.getenv("KEYSTORE_FILE")
+def appIdSuffix = System.getenv("APP_ID_SUFFIX")
+def appName = appIdSuffix ? "Dot Launcher prova" : "Dot Launcher"
 
 android {
     namespace 'it.rex.dotlauncher'
@@ -11,10 +14,14 @@ android {
 
     defaultConfig {
         applicationId 'it.rex.dotlauncher'
+        if (appIdSuffix) {
+            applicationIdSuffix appIdSuffix
+        }
+        resValue "string", "app_name", appName
         minSdk 26
         targetSdk 35
-        versionCode runNumber
-        versionName "2.0.${runNumber}"
+        versionCode vCode
+        versionName vName
     }
 
     signingConfigs {

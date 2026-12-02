@@ -2,10 +2,8 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
-  # build di prova per le pull request: crea l'APK ma non lo rende l'ultima versione
-  pull_request:
-    branches: [main]
+    branches: ['**']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -24,6 +22,37 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Calcola versione
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            tag="${{ github.ref_name }}"
+            if ! echo "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "::error title=Tag non valido::Il tag '$tag' non ha la forma vX.Y.Z."
+              exit 1
+            fi
+            code="${tag##*.}"
+            if [ "$code" -le 125 ]; then
+              echo "::error title=Tag non valido::Il numero di versione $code deve essere maggiore di 125."
+              exit 1
+            fi
+            last="$(gh release view -R "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || true)"
+            if [ -n "$last" ]; then
+              last_code="${last##*.}"
+              if [ "$code" -le "$last_code" ]; then
+                echo "::error title=Tag non valido::Il numero di versione $code deve essere maggiore di quello dell'ultimo rilascio ($last)."
+                exit 1
+              fi
+            fi
+            echo "VERSION_NAME=${tag#v}" >> "$GITHUB_ENV"
+            echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          else
+            echo "VERSION_NAME=2.0.${{ github.run_number }}-prova" >> "$GITHUB_ENV"
+            echo "VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+            echo "APP_ID_SUFFIX=.prova" >> "$GITHUB_ENV"
+          fi
+
       - name: Prepara la chiave di firma
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
@@ -32,8 +61,7 @@ jobs:
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/dot.jks"
             echo "KEYSTORE_FILE=$RUNNER_TEMP/dot.jks" >> "$GITHUB_ENV"
             echo "::notice::Firma: chiave personale"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            # una versione ufficiale con una chiave diversa non si installa sopra la precedente
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
             echo "::error title=Manca la chiave di firma::Il segreto KEYSTORE_B64 è vuoto: la release ufficiale non viene pubblicata."
             exit 1
           else
@@ -49,7 +77,6 @@ jobs:
         run: |
           set -o pipefail
           if ! ./gradlew assembleRelease --stacktrace 2>&1 | tee build.log; then
-            # il motivo dell'errore diventa un'annotazione leggibile senza scaricare i log
             msg=$(grep -E "error:|What went wrong|^e: |Lint found|Error:|\.xml:[0-9]+|FAILED" -A4 build.log | grep -v "^\s*at " | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
             echo "::error title=Build fallita::$msg"
             exit 1
@@ -64,27 +91,13 @@ jobs:
           path: DotLauncher.apk
 
       - uses: softprops/action-gh-release@v3
-        if: github.event_name != 'pull_request'
+        if: github.ref_type == 'tag'
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: Dot Launcher 2.0.${{ github.run_number }}
+          tag_name: ${{ github.ref_name }}
+          name: Dot Launcher ${{ env.VERSION_NAME }}
           files: DotLauncher.apk
           make_latest: true
 
-      # Pull request: pre-release di prova con un link diretto. Non è "latest", quindi
-      # l'aggiornamento dentro l'app e il link dell'ultima versione non la vedono.
-      - uses: softprops/action-gh-release@v3
-        if: github.event_name == 'pull_request'
-        with:
-          tag_name: prova-2.0.${{ github.run_number }}
-          target_commitish: ${{ github.event.pull_request.head.sha }}
-          name: Prova 2.0.${{ github.run_number }} (PR #${{ github.event.pull_request.number }})
-          body: Versione di prova della pull request #${{ github.event.pull_request.number }}, da non usare come aggiornamento.
-          files: DotLauncher.apk
-          prerelease: true
-          make_latest: false
-
-      # Controllo del codice: gira dopo la release, quindi non la ritarda e non la blocca mai
       - name: Android Lint
         if: always()
         continue-on-error: true
@@ -107,7 +120,6 @@ jobs:
           for (sev, iid, cat), n in sorted(by_id.items(), key=lambda x: (order.get(x[0][0], 9), -x[1])):
               out.write(f"| {sev} | {iid} | {cat} | {n} |\n")
           out.write("\nIl rapporto completo è nell'artefatto **lint-report**.\n")
-          # elenco compatto per le note della build di prova (leggibile anche senza scaricare artefatti)
           with open("lint.md", "w") as md:
               md.write("### Controllo del codice (Android Lint)\n\n")
               md.write(" · ".join(f"**{n}** {s}" for s, n in by_sev.most_common()) or "Nessun problema")
@@ -121,7 +133,6 @@ jobs:
                   msg = i.get("message", "").replace("\n", " ").replace("|", "/")[:220]
                   md.write(f"- {i.get('severity')} `{i.get('id')}` {f}:{line} — {msg}\n")
               md.write("\n</details>\n")
-          # gli errori veri diventano annotazioni visibili nella pagina della build
           shown = 0
           for i in issues:
               if i.get("severity") in ("Fatal", "Error") and shown < 30:
@@ -133,9 +144,9 @@ jobs:
                   shown += 1
           EOF
 
-      # Le pull request non passano se Lint trova errori veri (Fatal o Error); le release non si fermano mai qui
+      # I rami diversi da main non passano se Lint trova errori veri (Fatal o Error); le release non si fermano mai qui
       - name: Lint senza errori
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.ref_type == 'branch' && github.ref_name != 'main'
         run: |
           python3 - <<'EOF'
           import os, sys, xml.etree.ElementTree as ET
@@ -151,9 +162,8 @@ jobs:
           sys.exit(1 if bad else 0)
           EOF
 
-      # Analisi statica in più (PMD, codice duplicato, SpotBugs): solo per le build di prova, non blocca mai nulla
       - name: Analisi statica
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.ref_type == 'branch' && github.ref_name != 'main'
         continue-on-error: true
         run: |
           set +e
@@ -211,17 +221,14 @@ jobs:
           } > "$GITHUB_WORKSPACE/analisi.md"
           wc -l "$GITHUB_WORKSPACE/analisi.md"
 
-      - name: Controllo del codice nelle note della build di prova
-        if: always() && github.event_name == 'pull_request'
+      - name: Note di rilascio
+        if: always() && github.ref_type == 'tag'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f lint.md ] || [ -f analisi.md ] || exit 0
-          touch lint.md
-          tag="prova-2.0.${{ github.run_number }}"
-          { echo "Versione di prova della pull request #${{ github.event.pull_request.number }}, da non usare come aggiornamento."; echo; cat lint.md; echo; [ -f analisi.md ] && cat analisi.md; } | head -c 120000 > notes.md
-          gh release edit "$tag" --notes-file notes.md -R "${{ github.repository }}"
+          [ -f lint.md ] || exit 0
+          gh release edit "${{ github.ref_name }}" --notes-file lint.md -R "${{ github.repository }}"
 
       - uses: actions/upload-artifact@v7
         if: always()
