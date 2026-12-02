@@ -40,6 +40,7 @@ jobs:
           else
             echo "VERSION_NAME=2.0.${{ github.run_number }}-prova" >> "$GITHUB_ENV"
             echo "VERSION_CODE=${{ github.run_number }}" >> "$GITHUB_ENV"
+            echo "APP_ID_SUFFIX=.prova" >> "$GITHUB_ENV"
           fi
 
       - name: Prepara la chiave di firma
