@@ -34,8 +34,9 @@ Launcher Android minimale in stile dot-matrix, scritto in Java senza librerie es
 
 ## Prossimi passi
 1. Dopo l'unione, verificare che un push su un ramo produca l'APK di prova come artifact.
-2. Creare un tag di prova e verificare che arrivi su GitHub e avvii la release.
+2. Pubblicare il rilascio v2.0.115 da Forgejo e verificare che arrivi su GitHub e avvii la release.
 
 ## Registro delle sessioni
 - 2026-12-02: creato docs/STATO.md dal modello.
 - 2026-12-02: preparato il cambio del flusso di rilascio (tag da forgejo).
+- 2026-12-02: build di prova installabile accanto all'app ufficiale (applicationIdSuffix `.prova`, nome "Dot Launcher prova", authority del provider con `${applicationId}`).

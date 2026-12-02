@@ -15,7 +15,7 @@ Servono JDK 17 e l'Android SDK 34. Il progetto usa minSdk 26 e targetSdk 34.
 
 1. Apri una issue per un'idea grande, oppure una pull request direttamente per una correzione piccola.
 2. Lavora su un ramo a parte, non su `main`.
-3. Ogni push su un ramo produce un **APK di prova** come artifact della build su GitHub Actions. Il riepilogo di Lint è nel sommario della build; su rami diversi da `main` girano anche PMD, CPD e SpotBugs.
+3. Ogni push su un ramo produce un **APK di prova** come artifact della build su GitHub Actions. L'APK di prova si installa come app separata **Dot Launcher prova** (applicationId `it.rex.dotlauncher.prova`), accanto all'app ufficiale. Il riepilogo di Lint è nel sommario della build; su rami diversi da `main` girano anche PMD, CPD e SpotBugs.
 4. Su `main` si unisce solo dopo la prova sul telefono. La versione ufficiale si pubblica creando un tag `v*` su Forgejo.
 
 ## Stile
