@@ -10,7 +10,7 @@ def appName = appIdSuffix ? "Dot Launcher prova" : "Dot Launcher"
 
 android {
     namespace 'it.rex.dotlauncher'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId 'it.rex.dotlauncher'
@@ -19,7 +19,7 @@ android {
         }
         resValue "string", "app_name", appName
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode vCode
         versionName vName
     }
@@ -37,7 +37,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
         }
     }
@@ -53,6 +55,8 @@ android {
     }
 
     lint {
+        // una chiamata a un'API più recente del minSdk fa arrestare l'app sui telefoni vecchi: è un errore
+        error 'NewApi'
         abortOnError false
         checkReleaseBuilds false
     }

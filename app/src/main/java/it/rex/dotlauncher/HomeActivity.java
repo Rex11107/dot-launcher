@@ -7328,10 +7328,9 @@ public class HomeActivity extends Activity implements TileGrid.Host, AppTile.Sou
 
     /** Cosa parte verso l'IA, a quale indirizzo e cosa non parte mai. Solo da leggere. */
     private void aiTransparencyPage(SettingsScreen st) {
-        SharedPreferences secret = getSharedPreferences("secret", MODE_PRIVATE);
         String p = prefs.getString("aiProvider", "claude");
         if (!Arrays.asList(AiClient.PROVIDERS).contains(p)) p = "claude";
-        String key = secret.getString("aiKey_" + p, "");
+        String key = Vault.get(this, "aiKey_" + p);
         boolean api = "api".equals(prefs.getString("aiMode_" + p, "app")) && !key.isEmpty();
         String model = prefs.getString("aiModel_" + p, "");
         if (model.isEmpty()) model = AiClient.defaultModel(p);

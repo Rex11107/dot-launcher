@@ -22,7 +22,7 @@ Launcher Android minimale in stile dot-matrix (a puntini), scritto da zero.
 - **Orologio in carica**: orologio a puntini a tutto schermo quando colleghi il caricatore (facoltativo).
 - **Gesti configurabili** (anche a due dita e pizzico; scorrendo in su su un'icona si può aprire un'azione o un widget dell'app), pallini di notifica personalizzabili (punto o numero, dimensione, angolo, colore) e anteprima delle notifiche.
 - **Benessere digitale**: tempo di utilizzo, limiti giornalieri, pausa prima di aprire, modalità focus.
-- **Privacy**: app nascoste e singole app bloccate con impronta, volto o PIN; le chiavi API restano solo sul telefono e sono escluse dai backup; nessun server, nessuna statistica.
+- **Privacy**: app nascoste e singole app bloccate con impronta, volto o PIN; le chiavi API restano solo sul telefono, cifrate con una chiave del Keystore di Android, e sono escluse dai backup; nessun server, nessuna statistica.
 - **Condivisione del layout**: un file con solo aspetto e disposizione, senza dati personali, da mandare ad altri; chi lo riceve può tornare al proprio layout.
 - **Trasparenza sull'IA**: una pagina mostra a chi va ogni domanda e cosa viene inviato.
 - Italiano e inglese, configurazione guidata al primo avvio, backup della configurazione su file, registro locale degli errori.
@@ -57,7 +57,7 @@ Impostazioni › Informazioni › Segnala un problema: copia il registro degli e
 
 ## Compilazione
 
-Java Android senza librerie esterne (minSdk 26, targetSdk 34). Ogni push su un ramo compila un APK di prova con GitHub Actions e lo carica come artifact. Un tag `v*` su Forgejo avvia la release ufficiale su GitHub: APK firmato e pubblicato sul tag. Per pubblicare: in Forgejo, **Rilasci → Nuovo rilascio**, tag `v2.0.N` con `N` maggiore dell'ultimo, destinazione `main`. Per le release servono i segreti `KEYSTORE_B64` e `KEYSTORE_PASSWORD`; le build di prova dei rami usano una chiave temporanea. Vedi anche [CONTRIBUTING](CONTRIBUTING.md), [CHANGELOG](CHANGELOG.md) e [SECURITY](SECURITY.md).
+Java Android senza librerie esterne (minSdk 26, targetSdk 35). Ogni push su un ramo compila un APK di prova con GitHub Actions e lo carica come artifact. Un tag `v*` su Forgejo avvia la release ufficiale su GitHub: APK firmato e pubblicato sul tag. Per pubblicare: in Forgejo, **Rilasci → Nuovo rilascio**, tag `v2.0.N` con `N` maggiore dell'ultimo, destinazione `main`. Per le release servono i segreti `KEYSTORE_B64` e `KEYSTORE_PASSWORD`; le build di prova dei rami usano una chiave temporanea. Vedi anche [CONTRIBUTING](CONTRIBUTING.md), [CHANGELOG](CHANGELOG.md) e [SECURITY](SECURITY.md).
 
 ## Licenza
 

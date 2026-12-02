@@ -78,7 +78,7 @@ class LeftPanel extends FrameLayout {
     private final Activity act;
     private final Host host;
     private final Theme th;
-    private final SharedPreferences prefs, secret;
+    private final SharedPreferences prefs;
     private final boolean h24;
     private final float dp;
     private final ScrollView scroll;
@@ -95,16 +95,13 @@ class LeftPanel extends FrameLayout {
         this.prefs = prefs;
         this.h24 = h24;
         this.host = host;
-        // le chiavi API stanno in un file a parte, escluso dai backup automatici e dall'esportazione
-        secret = a.getSharedPreferences("secret", Context.MODE_PRIVATE);
-        SharedPreferences.Editor move = null;
+        // le chiavi API stanno in un file a parte, cifrate, escluso dai backup automatici e dall'esportazione
         for (String k : new ArrayList<>(prefs.getAll().keySet())) {
             if (!k.startsWith("aiKey_")) continue;
-            if (move == null) move = secret.edit();
-            move.putString(k, prefs.getString(k, ""));
+            Vault.put(a, k, prefs.getString(k, ""));
             prefs.edit().remove(k).apply();
         }
-        if (move != null) move.apply();
+        Vault.migrate(a);
         dp = a.getResources().getDisplayMetrics().density;
         slop = ViewConfiguration.get(a).getScaledTouchSlop();
         setBackgroundColor(th.drawerBg);
@@ -402,7 +399,7 @@ class LeftPanel extends FrameLayout {
     }
 
     private String aiKey(String p) {
-        return secret.getString("aiKey_" + p, "");
+        return Vault.get(act, "aiKey_" + p);
     }
 
     /** Risposte direttamente qui solo se c'è una chiave e la modalità API è attiva. */
@@ -647,7 +644,7 @@ class LeftPanel extends FrameLayout {
             } else if (o.equals(T.t("Cosa viene inviato e a chi…"))) {
                 host.aiTransparency();
             } else if (o.equals(T.t("Cancella la chiave"))) {
-                secret.edit().remove("aiKey_" + p).apply();
+                Vault.remove(act, "aiKey_" + p);
                 prefs.edit().putString("aiMode_" + p, "app").apply();
                 updateAiChip();
                 host.toast(T.t("Chiave cancellata"));
@@ -659,7 +656,7 @@ class LeftPanel extends FrameLayout {
         Sheet.input(act, th, T.t("Chiave API di ") + AiClient.label(p), T.t("resta solo su questo telefono"), "", v -> {
             String k = v.trim();
             if (k.isEmpty()) return;
-            secret.edit().putString("aiKey_" + p, k).apply();
+            Vault.put(act, "aiKey_" + p, k);
             if (enable) prefs.edit().putString("aiMode_" + p, "api").apply();
             updateAiChip();
             host.toast(T.t("Chiave salvata solo su questo telefono"));
@@ -1145,6 +1142,17 @@ class LeftPanel extends FrameLayout {
                 if (done) t.setPaintFlags(t.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                 t.setPadding(px(12), 0, 0, 0);
                 row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                // TalkBack: la riga è una casella che si spunta, con il suo stato
+                row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setClassName(android.widget.CheckBox.class.getName());
+                        info.setCheckable(true);
+                        info.setChecked(done);
+                    }
+                });
+                ck.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 row.setOnClickListener(v -> {
                     JSONArray b = tasks();
                     try {

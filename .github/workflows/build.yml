@@ -23,6 +23,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Calcola versione
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
             tag="${{ github.ref_name }}"
@@ -31,9 +33,17 @@ jobs:
               exit 1
             fi
             code="${tag##*.}"
-            if [ "$code" -le 114 ]; then
-              echo "::error title=Tag non valido::Il numero di versione $code deve essere maggiore di 114."
+            if [ "$code" -le 125 ]; then
+              echo "::error title=Tag non valido::Il numero di versione $code deve essere maggiore di 125."
               exit 1
+            fi
+            last="$(gh release view -R "${{ github.repository }}" --json tagName -q .tagName 2>/dev/null || true)"
+            if [ -n "$last" ]; then
+              last_code="${last##*.}"
+              if [ "$code" -le "$last_code" ]; then
+                echo "::error title=Tag non valido::Il numero di versione $code deve essere maggiore di quello dell'ultimo rilascio ($last)."
+                exit 1
+              fi
             fi
             echo "VERSION_NAME=${tag#v}" >> "$GITHUB_ENV"
             echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
@@ -132,6 +142,24 @@ jobs:
                   msg = i.get("message", "").replace("%", "%25").replace("\n", " ")
                   print(f"::warning file=app/{f},line={line},title=Lint {i.get('id')}::{msg}")
                   shown += 1
+          EOF
+
+      # I rami diversi da main non passano se Lint trova errori veri (Fatal o Error); le release non si fermano mai qui
+      - name: Lint senza errori
+        if: always() && github.ref_type == 'branch' && github.ref_name != 'main'
+        run: |
+          python3 - <<'EOF'
+          import os, sys, xml.etree.ElementTree as ET
+          path = "app/build/reports/lint-results-release.xml"
+          if not os.path.exists(path):
+              print("::error title=Lint::Rapporto non generato")
+              sys.exit(1)
+          bad = [i for i in ET.parse(path).getroot().findall("issue") if i.get("severity") in ("Fatal", "Error")]
+          for i in bad:
+              loc = i.find("location")
+              f = loc.get("file", "").split("/app/", 1)[-1] if loc is not None else ""
+              print(f"::error file=app/{f},line={loc.get('line', '1') if loc is not None else '1'},title=Lint {i.get('id')}::{i.get('message', '')[:200]}")
+          sys.exit(1 if bad else 0)
           EOF
 
       - name: Analisi statica
