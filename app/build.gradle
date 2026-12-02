@@ -7,12 +7,12 @@ def keystoreFile = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace 'it.rex.dotlauncher'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId 'it.rex.dotlauncher'
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode runNumber
         versionName "2.0.${runNumber}"
     }
@@ -30,7 +30,9 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             signingConfig keystoreFile ? signingConfigs.release : signingConfigs.debug
         }
     }

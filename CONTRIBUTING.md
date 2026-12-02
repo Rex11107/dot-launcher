@@ -9,7 +9,7 @@ Grazie per l'interesse. Dot Launcher è un progetto personale in Java Android **
 ./gradlew testDebugUnitTest  # test sulla logica pura
 ```
 
-Servono JDK 17 e l'Android SDK 34. Il progetto usa minSdk 26 e targetSdk 34.
+Servono JDK 17 e l'Android SDK 35. Il progetto usa minSdk 26 e targetSdk 35.
 
 ## Proporre una modifica
 
