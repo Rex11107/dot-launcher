@@ -9,16 +9,17 @@ Ultimo aggiornamento: 2026-12-02
 Launcher Android minimale in stile dot-matrix, scritto in Java senza librerie esterne. Home a puntini con widget, ricerca, sveglia e sfondi animati.
 
 ## Stato attuale
-- Versione ufficiale 2.0.107 su forgejo/main.
+- Versione ufficiale 2.0.114 su forgejo/main.
 - Funzioni complete: widget a puntini, cassetto a sezioni, ricerca universale, pagina sinistra con IA, anello fotocamera, barra del volume, sfondi animati, Dot Sveglia.
 - Test JUnit sulla logica di ricerca (SearchToolsTest).
-- Build e release su GitHub Actions; forgejo è il remote di lavoro, github il mirror.
+- I tag nascono su forgejo; GitHub Actions usa il tag per compilare e pubblicare la release. forgejo è il remote di lavoro, github il mirror.
 
 ## Come si lavora
 - Avvio in sviluppo: `./gradlew assembleDebug`
 - Verifica veloce: `./gradlew testDebugUnitTest`
 - Test completi: `./gradlew testDebugUnitTest`
 - Build di release: `./gradlew assembleRelease` (serve la chiave di firma personale)
+- Pubblicare una release: in Forgejo, **Rilasci → Nuovo rilascio**, tag `v2.0.N` (N maggiore dell'ultimo), destinazione `main`.
 
 ## Decisioni prese
 | Data | Decisione | Perché |
@@ -26,12 +27,15 @@ Launcher Android minimale in stile dot-matrix, scritto in Java senza librerie es
 | da verificare | Java Android senza librerie esterne | progetto personale, meglio non aggiungerne |
 | 2.0.105 | Release ufficiale solo con la chiave di firma personale | una chiave diversa non si installa sopra la precedente |
 | 2026-12-02 | Lavoro solo su forgejo, github è mirror | server in casa, GitHub non raggiungibile da qui |
+| 2026-12-02 | I tag nascono su forgejo, GitHub usa solo il tag | il mirror porta i tag su GitHub |
 
 ## Problemi aperti
-- La CI gira su GitHub Actions: da verificare come il mirror Forgejo→GitHub aggiorna main e le release.
+- Da verificare che il mirror Forgejo→GitHub spinga anche i tag, non solo i branch.
 
 ## Prossimi passi
-1. Verificare che il mirror Forgejo→GitHub funzioni dopo il passaggio a forgejo.
+1. Dopo l'unione, verificare che un push su un ramo produca l'APK di prova come artifact.
+2. Creare un tag di prova e verificare che arrivi su GitHub e avvii la release.
 
 ## Registro delle sessioni
 - 2026-12-02: creato docs/STATO.md dal modello.
+- 2026-12-02: preparato il cambio del flusso di rilascio (tag da forgejo).
