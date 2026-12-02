@@ -2,7 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-def runNumber = Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+def vCode = Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+def vName = System.getenv("VERSION_NAME") ?: "2.0.${vCode}"
 def keystoreFile = System.getenv("KEYSTORE_FILE")
 
 android {
@@ -13,8 +14,8 @@ android {
         applicationId 'it.rex.dotlauncher'
         minSdk 26
         targetSdk 34
-        versionCode runNumber
-        versionName "2.0.${runNumber}"
+        versionCode vCode
+        versionName vName
     }
 
     signingConfigs {
