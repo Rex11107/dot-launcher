@@ -206,7 +206,7 @@
         <!-- Layout condivisi: un file da inviare e la ricezione di quelli altrui -->
         <provider
             android:name=".ShareProvider"
-            android:authorities="it.rex.dotlauncher.share"
+            android:authorities="${applicationId}.share"
             android:exported="false"
             android:grantUriPermissions="true" />
 
