@@ -1145,6 +1145,17 @@ class LeftPanel extends FrameLayout {
                 if (done) t.setPaintFlags(t.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
                 t.setPadding(px(12), 0, 0, 0);
                 row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                // TalkBack: la riga è una casella che si spunta, con il suo stato
+                row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setClassName(android.widget.CheckBox.class.getName());
+                        info.setCheckable(true);
+                        info.setChecked(done);
+                    }
+                });
+                ck.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 row.setOnClickListener(v -> {
                     JSONArray b = tasks();
                     try {
